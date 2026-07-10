@@ -17,7 +17,12 @@ load_dotenv()
 
 
 async def start_health_server():
-    # HTTP-заглушка для Render: отвечает на пинги, чтобы сервис не засыпал
+    # HTTP-заглушка для Render: отвечает на пинги, чтобы сервис не засыпал.
+    # Запускается только если платформа задала PORT (на VPS не нужна).
+    port = os.getenv("PORT")
+    if not port:
+        return
+
     async def health(request):
         return web.Response(text="OK")
 
@@ -25,7 +30,7 @@ async def start_health_server():
     app.router.add_get("/", health)
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", int(os.getenv("PORT", "8080")))
+    site = web.TCPSite(runner, "0.0.0.0", int(port))
     await site.start()
 
 
