@@ -14,7 +14,10 @@ from locales import t
 from keyboards import lang_kb, main_menu_kb, catalog_kb, category_kb, back_to_menu_kb
 
 load_dotenv()
-ADMIN_CHAT_ID = int(os.getenv("ADMIN_CHAT_ID", "0"))
+
+# Достаём число из ADMIN_CHAT_ID, не падаем на мусорном значении
+_admin_match = re.search(r"-?\d+", os.getenv("ADMIN_CHAT_ID", "") or "")
+ADMIN_CHAT_ID = int(_admin_match.group()) if _admin_match else 0
 
 router = Router()
 

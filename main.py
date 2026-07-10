@@ -31,6 +31,12 @@ async def start_health_server():
 
 async def main():
     logging.basicConfig(level=logging.INFO)
+
+    token = os.getenv("BOT_TOKEN", "").strip()
+    if not token:
+        logging.error("BOT_TOKEN не задан! Проверьте переменные окружения.")
+        return
+
     await init_db()
 
     # PROXY_URL нужен, только если Telegram недоступен напрямую
@@ -38,7 +44,7 @@ async def main():
     session = AiohttpSession(proxy=proxy) if proxy else None
 
     bot = Bot(
-        token=os.getenv("BOT_TOKEN"),
+        token=token,
         session=session,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
